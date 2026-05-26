@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADECORE — Trading Başlangıç Rehberi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #060a0f;
+  --bg2:      #090e15;
+  --panel:    #0c1420;
+  --border:   rgba(0,220,130,0.12);
+  --green:    #00dc82;
+  --green2:   #00ff9d;
+  --red:      #ff3d5a;
+  --amber:    #ffb800;
+  --blue:     #00aaff;
+  --dim:      rgba(200,230,210,0.35);
+  --text:     #c8e6d2;
+  --glow-g:   0 0 20px rgba(0,220,130,0.5), 0 0 60px rgba(0,220,130,0.15);
+  --glow-r:   0 0 20px rgba(255,61,90,0.5);
+  --glow-a:   0 0 20px rgba(255,184,0,0.5);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+.cur { position:fixed; width:10px; height:10px; background:var(--green); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); box-shadow:var(--glow-g); }
+.cur-r { position:fixed; width:28px; height:28px; border:1px solid rgba(0,220,130,0.5); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition: all 0.12s ease; }
+
+/* GRID BG */
+.grid-bg {
+  position: fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,220,130,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,220,130,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* SCANLINES */
+.scan { position:fixed; inset:0; z-index:200; pointer-events:none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,220,130,0.006) 3px, rgba(0,220,130,0.006) 4px);
+}
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding: 0 5vw;
+  height: 64px;
+  display:flex; align-items:center; justify-content:space-between;
+  background: rgba(6,10,15,0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+.logo {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:1.6rem;
+  letter-spacing:0.15em;
+  color:var(--green);
+  text-shadow:var(--glow-g);
+  text-decoration:none;
+}
+.logo em { color:var(--text); font-style:normal; }
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a {
+  font-family:'Share Tech Mono', monospace;
+  font-size:0.65rem;
+  letter-spacing:0.15em;
+  color:rgba(200,230,210,0.45);
+  text-decoration:none;
+  text-transform:uppercase;
+  transition:color 0.25s;
+}
+.nav-links a:hover { color:var(--green); }
+
+/* LIVE TICKER */
+.ticker-wrap {
+  position:fixed; top:64px; left:0; right:0; z-index:99;
+  background: rgba(9,14,21,0.95);
+  border-bottom: 1px solid var(--border);
+  overflow:hidden;
+  height:32px;
+  display:flex; align-items:center;
+}
+.ticker-track {
+  display:flex; gap:48px;
+  animation: ticker-scroll 28s linear infinite;
+  white-space:nowrap;
+}
+.tick-item {
+  display:flex; align-items:center; gap:8px;
+  font-family:'Share Tech Mono', monospace;
+  font-size:0.6rem;
+  letter-spacing:0.08em;
+}
+.tick-sym { color:var(--text); }
+.tick-up { color:var(--green); }
+.tick-dn { color:var(--red); }
+@keyframes ticker-scroll {
+  from { transform:translateX(0); }
+  to   { transform:translateX(-50%); }
+}
+
+/* HERO */
+.hero {
+  position:relative; z-index:1;
+  min-height:100vh;
+  padding: 160px 5vw 80px;
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+
+.hero-left { }
+
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  border: 1px solid rgba(0,220,130,0.25);
+  background: rgba(0,220,130,0.05);
+  padding:6px 14px;
+  font-family:'Share Tech Mono', monospace;
+  font-size:0.58rem;
+  letter-spacing:0.2em;
+  color:var(--green);
+  margin-bottom:24px;
+  opacity:0; animation: fadeUp 0.8s 0.2s forwards;
+}
+.badge-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse-g 1.5s infinite; }
+@keyframes pulse-g { 0%,100%{box-shadow:0 0 4px var(--green);} 50%{box-shadow:0 0 14px var(--green);} }
+
+.hero-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 7vw, 7rem);
+  line-height:0.92;
+  letter-spacing:0.03em;
+  margin-bottom:20px;
+  opacity:0; animation: fadeUp 0.8s 0.4s forwards;
+}
+.hero-title .t1 { color:var(--text); }
+.hero-title .t2 { color:var(--green); text-shadow:var(--glow-g); }
+.hero-title .t3 {
+  color:transparent;
+  -webkit-text-stroke: 1.5px rgba(0,220,130,0.4);
+}
+
+.hero-sub {
+  font-size:1.05rem;
+  font-weight:400;
+  color:var(--dim);
+  line-height:1.75;
+  max-width:480px;
+  margin-bottom:36px;
+  opacity:0; animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hero-btns {
+  display:flex; gap:12px;
+  opacity:0; animation: fadeUp 0.8s 0.8s forwards;
+}
+.btn-g {
+  font-family:'Share Tech Mono', monospace;
+  font-size:0.7rem;
+  letter-spacing:0.2em;
+  padding:14px 28px;
+  background:var(--green);
+  color:#060a0f;
+  border:none;
+  text-decoration:none;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  font-weight:700;
+  transition:all 0.25s;
+  cursor:none;
+  box-shadow:var(--glow-g);
+}
+.btn-g:hover { background:transparent; color:var(--green); box-shadow:var(--glow-g), inset 0 0 0 1px var(--green); }
+.btn-o {
+  font-family:'Share Tech Mono', monospace;
+  font-size:0.7rem;
+  letter-spacing:0.2em;
+  padding:14px 28px;
+  background:transparent;
+  color:var(--text);
+  border:1px solid rgba(200,230,210,0.15);
+  text-decoration:none;
+  transition:all 0.25s;
+  cursor:none;
+}
+.btn-o:hover { border-color:var(--amber); color:var(--amber); box-shadow:var(--glow-a); }
+
+/* CHART PANEL */
+.hero-right {
+  opacity:0; animation: fadeUp 0.8s 0.5s forwards;
+}
+.chart-panel {
+  background: var(--panel);
+  border:1px solid var(--border);
+  border-radius:2px;
+  overflow:hidden;
+  position:relative;
+}
+.chart-topbar {
+  padding:12px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(0,220,130,0.03);
+}
+.chart-sym { font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:var(--green); letter-spacing:0.1em; }
+.chart-price { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; color:var(--green); text-shadow:var(--glow-g); }
+.chart-chg { font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--green); }
+.chart-chg.dn { color:var(--red); }
+
+canvas#chart { width:100%; height:200px; display:block; }
+
+.chart-stats {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--border);
+}
+.cs-item { padding:10px 14px; border-right:1px solid var(--border); }
+.cs-item:last-child { border-right:none; }
+.cs-label { font-family:'Share Tech Mono',monospace; font-size:0.48rem; letter-spacing:0.15em; color:rgba(200,230,210,0.3); margin-bottom:4px; }
+.cs-val { font-family:'Bebas Neue',sans-serif; font-size:1rem; color:var(--text); }
+
+/* ORDER BOOK MINI */
+.order-book {
+  margin-top:12px;
+  background:var(--panel); border:1px solid var(--border); border-radius:2px;
+  overflow:hidden;
+}
+.ob-header {
+  padding:8px 16px;
+  font-family:'Share Tech Mono',monospace; font-size:0.55rem; letter-spacing:0.15em;
+  color:rgba(200,230,210,0.3);
+  border-bottom:1px solid var(--border);
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.ob-row {
+  padding:5px 16px;
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  font-family:'Share Tech Mono',monospace; font-size:0.6rem;
+  position:relative; overflow:hidden;
+}
+.ob-row .bar {
+  position:absolute; top:0; bottom:0; right:0;
+  opacity:0.07;
+}
+.ob-buy .bar { background:var(--green); }
+.ob-sell .bar { background:var(--red); }
+.ob-buy .ob-p { color:var(--green); }
+.ob-sell .ob-p { color:var(--red); }
+.ob-sz { color:var(--dim); }
+.ob-total { color:rgba(200,230,210,0.4); }
+
+/* SECTION */
+section { position:relative; z-index:1; padding:100px 5vw; }
+
+.sec-tag {
+  font-family:'Share Tech Mono',monospace; font-size:0.58rem; letter-spacing:0.3em;
+  color:var(--green); text-transform:uppercase;
+  display:flex; align-items:center; gap:10px; margin-bottom:12px;
+}
+.sec-tag::before { content:''; width:24px; height:1px; background:var(--green); box-shadow:var(--glow-g); }
+
+.sec-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height:1; letter-spacing:0.03em; margin-bottom:8px;
+}
+
+/* FUNDAMENTALS */
+.fund-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:2px; margin-top:56px;
+}
+.fund-card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:36px 32px;
+  position:relative; overflow:hidden;
+  transition:all 0.35s; cursor:none;
+}
+.fund-card::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity:0; transition:opacity 0.35s;
+}
+.fund-card:hover { border-color:rgba(0,220,130,0.25); transform:translateY(-3px); }
+.fund-card:hover::after { opacity:1; }
+.fund-num {
+  font-family:'Bebas Neue',sans-serif; font-size:3rem;
+  color:rgba(0,220,130,0.12); position:absolute; top:12px; right:20px;
+  line-height:1; letter-spacing:0.05em;
+}
+.fund-icon { font-size:1.8rem; margin-bottom:16px; }
+.fund-title {
+  font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:0.05em;
+  color:var(--text); margin-bottom:10px;
+}
+.fund-body {
+  font-size:0.9rem; font-weight:400; color:var(--dim);
+  line-height:1.75;
+}
+
+/* CONCEPTS — accordion style */
+.concepts { background:linear-gradient(180deg, transparent, rgba(0,220,130,0.02), transparent); }
+.concept-list { margin-top:56px; display:flex; flex-direction:column; gap:2px; }
+.concept-item {
+  background:var(--panel); border:1px solid var(--border);
+  overflow:hidden; transition:border-color 0.25s; cursor:none;
+}
+.concept-item.open { border-color:rgba(0,220,130,0.3); }
+.concept-head {
+  padding:22px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+  user-select:none;
+}
+.concept-head-left { display:flex; align-items:center; gap:16px; }
+.concept-id {
+  font-family:'Share Tech Mono',monospace; font-size:0.55rem;
+  color:var(--green); letter-spacing:0.15em;
+  border:1px solid rgba(0,220,130,0.2);
+  padding:3px 8px; background:rgba(0,220,130,0.04);
+}
+.concept-name {
+  font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:0.05em; color:var(--text);
+}
+.concept-arrow {
+  font-family:'Share Tech Mono',monospace; font-size:0.8rem;
+  color:var(--green); transition:transform 0.3s;
+}
+.concept-item.open .concept-arrow { transform:rotate(180deg); }
+.concept-body {
+  max-height:0; overflow:hidden; transition:max-height 0.4s ease;
+  padding:0 28px;
+}
+.concept-item.open .concept-body { max-height:400px; }
+.concept-inner {
+  padding-bottom:28px;
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:32px;
+}
+.concept-text { font-size:0.9rem; color:var(--dim); line-height:1.8; }
+.concept-tip {
+  background:rgba(0,220,130,0.04); border:1px solid rgba(0,220,130,0.12);
+  padding:16px 18px;
+}
+.concept-tip-label {
+  font-family:'Share Tech Mono',monospace; font-size:0.55rem;
+  letter-spacing:0.2em; color:var(--green); margin-bottom:8px;
+}
+.concept-tip p { font-size:0.82rem; color:var(--dim); line-height:1.7; }
+
+/* RISK */
+.risk-section { }
+.risk-layout {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:60px; align-items:start; margin-top:56px;
+}
+.risk-rules { display:flex; flex-direction:column; gap:16px; }
+.risk-rule {
+  display:flex; gap:20px; align-items:flex-start;
+  background:var(--panel); border:1px solid var(--border);
+  padding:24px 24px;
+  transition:border-color 0.3s; cursor:none;
+}
+.risk-rule:hover { border-color:rgba(0,220,130,0.2); }
+.rule-num {
+  font-family:'Bebas Neue',sans-serif; font-size:2rem; color:rgba(0,220,130,0.2);
+  line-height:1; flex-shrink:0; width:32px;
+}
+.rule-title { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:0.05em; color:var(--text); margin-bottom:6px; }
+.rule-body { font-size:0.85rem; color:var(--dim); line-height:1.7; }
+
+/* RISK METER */
+.risk-visual { }
+.risk-meter-box {
+  background:var(--panel); border:1px solid var(--border); padding:28px; margin-bottom:16px;
+}
+.rm-title { font-family:'Share Tech Mono',monospace; font-size:0.6rem; letter-spacing:0.2em; color:var(--green); margin-bottom:20px; }
+.rm-bar-wrap { margin-bottom:12px; }
+.rm-label { font-size:0.75rem; color:var(--dim); margin-bottom:6px; display:flex; justify-content:space-between; }
+.rm-bar { height:6px; background:rgba(200,230,210,0.06); border-radius:1px; overflow:hidden; }
+.rm-fill { height:100%; border-radius:1px; position:relative; transition:width 1.2s ease; }
+.rm-fill-g { background:var(--green); box-shadow:0 0 10px rgba(0,220,130,0.4); }
+.rm-fill-a { background:var(--amber); box-shadow:0 0 10px rgba(255,184,0,0.4); }
+.rm-fill-r { background:var(--red); box-shadow:0 0 10px rgba(255,61,90,0.4); }
+
+/* PNL CALC */
+.calc-box {
+  background:var(--panel); border:1px solid var(--border); padding:28px;
+}
+.calc-title { font-family:'Share Tech Mono',monospace; font-size:0.6rem; letter-spacing:0.2em; color:var(--green); margin-bottom:20px; }
+.calc-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.calc-lbl { font-size:0.8rem; color:var(--dim); }
+.calc-val { font-family:'Share Tech Mono',monospace; font-size:0.85rem; color:var(--text); }
+.calc-divider { height:1px; background:var(--border); margin:14px 0; }
+.calc-result { display:flex; justify-content:space-between; align-items:center; }
+.calc-result .lbl { font-family:'Bebas Neue',sans-serif; font-size:1rem; color:var(--dim); letter-spacing:0.05em; }
+.calc-result .val { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; text-shadow:var(--glow-g); }
+.calc-result .val.pos { color:var(--green); }
+.calc-result .val.neg { color:var(--red); }
+
+/* STRATEGIES */
+.strategies { background:linear-gradient(180deg, transparent, rgba(0,100,50,0.04), transparent); }
+.strat-grid {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:16px; margin-top:56px;
+}
+.strat-card {
+  background:var(--panel); border:1px solid var(--border);
+  padding:32px; transition:all 0.3s; cursor:none; position:relative;
+  overflow:hidden;
+}
+.strat-card:hover { border-color:rgba(0,220,130,0.25); }
+.strat-tag {
+  display:inline-flex;
+  font-family:'Share Tech Mono',monospace; font-size:0.52rem; letter-spacing:0.15em;
+  padding:4px 10px; margin-bottom:16px;
+  border:1px solid; border-radius:1px;
+}
+.tag-beginner { color:var(--green); border-color:rgba(0,220,130,0.3); background:rgba(0,220,130,0.05); }
+.tag-medium   { color:var(--amber); border-color:rgba(255,184,0,0.3);  background:rgba(255,184,0,0.05); }
+.tag-advanced { color:var(--red);   border-color:rgba(255,61,90,0.3);  background:rgba(255,61,90,0.05); }
+.strat-title { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.05em; color:var(--text); margin-bottom:10px; }
+.strat-body { font-size:0.88rem; color:var(--dim); line-height:1.75; margin-bottom:16px; }
+.strat-meta { display:flex; gap:16px; flex-wrap:wrap; }
+.strat-pill {
+  font-family:'Share Tech Mono',monospace; font-size:0.52rem; letter-spacing:0.1em;
+  color:rgba(200,230,210,0.35); border:1px solid rgba(200,230,210,0.08); padding:3px 8px;
+}
+
+/* GLOSSARY */
+.glossary-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:2px; margin-top:56px;
+}
+.glos-card {
+  background:var(--panel); border:1px solid var(--border);
+  padding:24px 22px; transition:all 0.3s; cursor:none;
+}
+.glos-card:hover { border-color:rgba(0,220,130,0.2); background:rgba(0,220,130,0.03); }
+.glos-term { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:0.08em; color:var(--green); margin-bottom:8px; }
+.glos-def { font-size:0.82rem; color:var(--dim); line-height:1.7; }
+
+/* FOOTER */
+footer {
+  position:relative; z-index:1;
+  border-top:1px solid var(--border);
+  padding:48px 5vw;
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:40px; align-items:center;
+}
+.foot-brand a { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:0.15em; color:var(--green); text-shadow:var(--glow-g); text-decoration:none; }
+.foot-brand p { font-size:0.78rem; color:rgba(200,230,210,0.25); margin-top:8px; font-family:'Share Tech Mono',monospace; letter-spacing:0.05em; line-height:1.7; }
+.foot-disclaimer {
+  font-family:'Share Tech Mono',monospace; font-size:0.55rem; letter-spacing:0.06em;
+  color:rgba(200,230,210,0.2); line-height:1.9;
+  border:1px solid rgba(255,184,0,0.1); background:rgba(255,184,0,0.03);
+  padding:16px 18px;
+}
+.foot-disclaimer strong { color:var(--amber); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fade-in { opacity:0; transform:translateY(18px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.fade-in.visible { opacity:1; transform:translateY(0); }
+
+/* MINI CANDLESTICK CHART */
+.mini-candles {
+  display:flex; align-items:flex-end; gap:3px;
+  height:60px; padding:8px 0;
+}
+.candle { display:flex; flex-direction:column; align-items:center; gap:0; flex:1; position:relative; }
+.candle-wick { width:1px; background:rgba(200,230,210,0.2); }
+.candle-body { width:70%; border-radius:1px; min-height:3px; }
+.candle-up .candle-body { background:var(--green); }
+.candle-dn .candle-body { background:var(--red); }
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-r" id="curR"></div>
+<div class="grid-bg"></div>
+<div class="scan"></div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">TRADE<em>CORE</em></a>
+  <ul class="nav-links">
+    <li><a href="#basics">Temel Kavramlar</a></li>
+    <li><a href="#risk">Risk Yönetimi</a></li>
+    <li><a href="#strat">Stratejiler</a></li>
+    <li><a href="#glossary">Sözlük</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge"><div class="badge-dot"></div> YENİ BAŞLAYANLAR İÇİN — 2025 REHBER</div>
+    <h1 class="hero-title">
+      <div class="t1">PİYASALARI</div>
+      <div class="t2">ANLA.</div>
+      <div class="t3">KAZAN.</div>
+    </h1>
+    <p class="hero-sub">
+      Trading dünyasına adım atmak için ihtiyacın olan her şey burada.
+      Temel kavramlardan risk yönetimine, grafik okumadan strateji kurmaya —
+      sıfırdan profesyonele giden yolda rehberin.
+    </p>
+    <div class="hero-btns">
+      <a href="#basics" class="btn-g">▶ BAŞLA</a>
+      <a href="#glossary" class="btn-o">◈ SÖZLÜK</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <!-- CHART PANEL -->
+    <div class="chart-panel">
+      <div class="chart-topbar">
+        <div>
+          <div class="chart-sym">BTC / USDT &nbsp;•&nbsp; 1H</div>
+        </div>
+        <div style="text-align:right">
+          <div class="chart-price" id="live-price">67,420</div>
+          <div class="chart-chg" id="live-chg">▲ +2.34%</div>
+        </div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div class="chart-stats">
+        <div class="cs-item"><div class="cs-label">HACIM</div><div class="cs-val">42.8B</div></div>
+        <div class="cs-item"><div class="cs-label">24S YÜK</div><div class="cs-val" style="color:var(--green)">69,100</div></div>
+        <div class="cs-item"><div class="cs-label">24S DÜŞ</div><div class="cs-val" style="color:var(--red)">65,200</div></div>
+        <div class="cs-item"><div class="cs-label">RSI</div><div class="cs-val" style="color:var(--amber)">58.3</div></div>
+      </div>
+    </div>
+
+    <!-- ORDER BOOK -->
+    <div class="order-book">
+      <div class="ob-header">
+        <span>FİYAT (USDT)</span><span>MİKTAR (BTC)</span><span>TOPLAM</span>
+      </div>
+      <div id="ob-sells"></div>
+      <div style="padding:6px 16px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:rgba(0,220,130,0.04);">
+        <span style="font-family:'Bebas Neue',sans-serif; font-size:1.1rem; color:var(--green);">67,420.00</span>
+        <span style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--green); margin-left:8px;">▲ SPREAD: 2.00</span>
+      </div>
+      <div id="ob-buys"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BASICS -->
+<section id="basics">
+  <div class="sec-tag">// TEMEL BİLGİLER</div>
+  <h2 class="sec-title fade-in">TRADING NEDİR?<br><span style="color:var(--green)">NEREDEN BAŞLARSIM?</span></h2>
+  <p class="fade-in" style="max-width:640px; color:var(--dim); font-size:1rem; line-height:1.8; margin-top:12px;">
+    Trading, finansal varlıkları (hisse, kripto, döviz, emtia) alıp satarak
+    fiyat hareketlerinden kazanç elde etme sürecidir. Uzun vadeli yatırımdan
+    farklı olarak, kısa ve orta vadeli fırsatları hedefler.
+  </p>
+
+  <div class="fund-grid">
+    <div class="fund-card fade-in">
+      <div class="fund-num">01</div>
+      <div class="fund-icon">📈</div>
+      <div class="fund-title">PİYASA TÜRLERİ</div>
+      <p class="fund-body">
+        <strong style="color:var(--text)">Hisse Senedi:</strong> Şirket hisseleri alım-satımı.<br><br>
+        <strong style="color:var(--text)">Forex:</strong> Döviz çiftleri (EUR/USD vb.).<br><br>
+        <strong style="color:var(--text)">Kripto:</strong> Bitcoin, Ethereum ve altcoin'ler.<br><br>
+        <strong style="color:var(--text)">Emtia:</strong> Altın, petrol, gümüş gibi varlıklar.
+      </p>
+    </div>
+    <div class="fund-card fade-in">
+      <div class="fund-num">02</div>
+      <div class="fund-icon">⏱️</div>
+      <div class="fund-title">ZAMAN DİLİMLERİ</div>
+      <p class="fund-body">
+        <strong style="color:var(--green)">Scalping:</strong> Saniyeler/dakikalar içinde işlem.<br><br>
+        <strong style="color:var(--text)">Day Trading:</strong> Gün içinde açılıp kapanan pozisyonlar.<br><br>
+        <strong style="color:var(--text)">Swing:</strong> Birkaç gün-hafta arası pozisyonlar.<br><br>
+        <strong style="color:var(--amber)">Position:</strong> Haftalarca-aylarca tutulan işlemler.
+      </p>
+    </div>
+    <div class="fund-card fade-in">
+      <div class="fund-num">03</div>
+      <div class="fund-icon">🕯️</div>
+      <div class="fund-title">MUMU GRAFİKLER</div>
+      <p class="fund-body">
+        Japonca mumlar, fiyatın açılış, kapanış, yüksek ve düşük değerlerini gösterir. Yeşil mum: fiyat yükseldi. Kırmızı mum: fiyat düştü. Gövde geniş = güçlü hareket. Fitil uzun = belirsizlik var.
+      </p>
+    </div>
+    <div class="fund-card fade-in">
+      <div class="fund-num">04</div>
+      <div class="fund-icon">📊</div>
+      <div class="fund-title">TEMEL ANALİZ</div>
+      <p class="fund-body">
+        Şirketin finansallarını, kazanç raporlarını, sektör durumunu inceler. "Bu varlık gerçekten bu fiyatı hak ediyor mu?" sorusunu cevaplar. Uzun vadeli trader'lar için kritik önem taşır.
+      </p>
+    </div>
+    <div class="fund-card fade-in">
+      <div class="fund-num">05</div>
+      <div class="fund-icon">📉</div>
+      <div class="fund-title">TEKNİK ANALİZ</div>
+      <p class="fund-body">
+        Grafik ve indikatörlerle geçmiş fiyat hareketlerinden gelecek tahmin etmek. Destek/direnç seviyeleri, trendler, formasyonlar ve osilatörler (RSI, MACD) temel araçlardır.
+      </p>
+    </div>
+    <div class="fund-card fade-in">
+      <div class="fund-num">06</div>
+      <div class="fund-icon">🏦</div>
+      <div class="fund-title">BROKER & BORSA</div>
+      <p class="fund-body">
+        İşlem yapabilmek için aracı kurum (broker) hesabı açman gerekir. Komisyon oranları, platform kalitesi, varlık çeşitliliği ve güvenilirlik seçimde öncelikli faktörlerdir.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTS ACCORDION -->
+<section style="padding-top:0; padding-bottom:100px; position:relative; z-index:1;">
+  <div class="sec-tag">// TEMEL KAVRAMLAR</div>
+  <h2 class="sec-title fade-in">BİLMEN GEREKEN<br><span style="color:var(--green)">TERİMLER</span></h2>
+
+  <div class="concept-list" id="conceptList">
+
+    <div class="concept-item" data-id="0">
+      <div class="concept-head">
+        <div class="concept-head-left">
+          <span class="concept-id">CNP-01</span>
+          <span class="concept-name">LONG & SHORT POZİSYON</span>
+        </div>
+        <span class="concept-arrow">▼</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-inner">
+          <p class="concept-text">
+            <strong style="color:var(--green)">Long (Alış):</strong> Varlığın fiyatının yükseleceğini düşünerek satın almak. Klasik "al düşükten, sat yüksekten" mantığıdır.<br><br>
+            <strong style="color:var(--red)">Short (Açığa Satış):</strong> Sahip olmadığın varlığı ödünç alıp satmak, fiyat düşünce geri alarak kâr etmek. Hem yükselen hem düşen piyasada kazanma imkânı sunar.
+          </p>
+          <div class="concept-tip">
+            <div class="concept-tip-label">// PRATİK ÖRNEK</div>
+            <p>BTC'yi 60,000$'dan long girdiysen ve 70,000$'a çıkarsa: <span style="color:var(--green)">+10,000$ kâr.</span><br>Short girdiysen ve 50,000$'a düşerse: <span style="color:var(--green)">+10,000$ kâr.</span><br>Yanlış yönde giderse: zarar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-item" data-id="1">
+      <div class="concept-head">
+        <div class="concept-head-left">
+          <span class="concept-id">CNP-02</span>
+          <span class="concept-name">DESTEK & DİRENÇ SEVİYELERİ</span>
+        </div>
+        <span class="concept-arrow">▼</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-inner">
+          <p class="concept-text">
+            <strong style="color:var(--green)">Destek:</strong> Fiyatın düşerken "zemin" bulduğu seviye. Alıcılar bu noktada güçlü gelir.<br><br>
+            <strong style="color:var(--red)">Direnç:</strong> Fiyatın yükselirken "tavan" çarptığı seviye. Satıcılar baskı yapar.<br><br>
+            Kırılan direnç yeni desteğe, kırılan destek yeni dirence dönüşür.
+          </p>
+          <div class="concept-tip">
+            <div class="concept-tip-label">// TRADER TAVSİYESİ</div>
+            <p>Fiyat desteği test edip tutuyorsa long giriş fırsatı olabilir. Stop-loss'unu destek seviyesinin hemen altına koy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-item" data-id="2">
+      <div class="concept-head">
+        <div class="concept-head-left">
+          <span class="concept-id">CNP-03</span>
+          <span class="concept-name">STOP-LOSS & TAKE-PROFIT</span>
+        </div>
+        <span class="concept-arrow">▼</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-inner">
+          <p class="concept-text">
+            <strong style="color:var(--red)">Stop-Loss (SL):</strong> Zararı sınırlayan otomatik satış emri. Örn: 60,000$'dan long girdin, 58,000$'a SL koydun. Piyasa oraya düşerse pozisyon kapanır.<br><br>
+            <strong style="color:var(--green)">Take-Profit (TP):</strong> Hedef kâr seviyesinde otomatik kapatma emri. Duygusal kararları elimine eder.
+          </p>
+          <div class="concept-tip">
+            <div class="concept-tip-label">// ALTIN KURAL</div>
+            <p>Her işlemde SL koymak zorunludur. "Zaten döner" diyerek SL koymamak, hesabı silip süpürmenin en hızlı yoludur.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-item" data-id="3">
+      <div class="concept-head">
+        <div class="concept-head-left">
+          <span class="concept-id">CNP-04</span>
+          <span class="concept-name">KALDIRAÇ (LEVERAGE)</span>
+        </div>
+        <span class="concept-arrow">▼</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-inner">
+          <p class="concept-text">
+            Sahip olduğundan daha büyük pozisyon açmana imkân veren araç. 10x kaldıraçla 1000$ ile 10,000$'lık pozisyon kontrolü sağlarsın.<br><br>
+            <strong style="color:var(--amber)">DİKKAT:</strong> Kâr da zarar da çarpılır. 10x kaldıraçta %10 ters hareket hesabı sıfırlar (likidasyon).
+          </p>
+          <div class="concept-tip">
+            <div class="concept-tip-label">// YENİ BAŞLAYAN İÇİN</div>
+            <p>Kaldıraçsız veya çok düşük (2x-3x) başla. Deneyim kazanmadan yüksek kaldıraç kullanmak servetleri bir gecede eritir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-item" data-id="4">
+      <div class="concept-head">
+        <div class="concept-head-left">
+          <span class="concept-id">CNP-05</span>
+          <span class="concept-name">LİKİDİTE & SPREAD</span>
+        </div>
+        <span class="concept-arrow">▼</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-inner">
+          <p class="concept-text">
+            <strong style="color:var(--text)">Likidite:</strong> Bir varlığın ne kadar kolay alınıp satılabildiği. Yüksek hacimli varlıklar (BTC, EUR/USD) likit; düşük hacimli altcoin'ler illikittir.<br><br>
+            <strong style="color:var(--text)">Spread:</strong> Alış (bid) ve satış (ask) fiyatı arasındaki fark. Bu fark broker'ın/borsanın kazancının bir kısmıdır.
+          </p>
+          <div class="concept-tip">
+            <div class="concept-tip-label">// ÖNEMLI NOT</div>
+            <p>İllikit varlıklarda spread yüksek olur, büyük emirler fiyatı hareket ettirir (slippage). Yeni başlayanlar likit piyasaları tercih etmeli.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- RISK MANAGEMENT -->
+<section id="risk" class="risk-section">
+  <div class="sec-tag">// RİSK YÖNETİMİ</div>
+  <h2 class="sec-title fade-in">PARAMI NASIL<br><span style="color:var(--red)">KORUYORUM?</span></h2>
+  <p class="fade-in" style="max-width:600px; color:var(--dim); font-size:1rem; line-height:1.8; margin-top:12px;">
+    Başarılı trader'ları sıradan olanlardan ayıran şey kazanma oranı değil, riskleri ne kadar iyi yönettiğidir.
+  </p>
+
+  <div class="risk-layout">
+    <div class="risk-rules">
+      <div class="risk-rule fade-in">
+        <div class="rule-num">01</div>
+        <div>
+          <div class="rule-title">%1-2 KURALI</div>
+          <p class="rule-body">Tek bir işlemde toplam sermayenin en fazla %1-2'sini riske at. 10,000$ hesapta maksimum 100-200$ risk. Bu kural seni uzun süre hayatta tutar.</p>
+        </div>
+      </div>
+      <div class="risk-rule fade-in">
+        <div class="rule-num">02</div>
+        <div>
+          <div class="rule-title">RİSK/ÖDÜL ORANI</div>
+          <p class="rule-body">Her işlemde minimum 1:2 risk/ödül hedefle. 100$ riske karşılık en az 200$ kâr potansiyeli olmalı. Böylece %33 kazanma oranında bile kârlı çıkarsın.</p>
+        </div>
+      </div>
+      <div class="risk-rule fade-in">
+        <div class="rule-num">03</div>
+        <div>
+          <div class="rule-title">POZİSYON BOYUTU</div>
+          <p class="rule-body">Pozisyon büyüklüğünü (lot/adet) stop-loss mesafesine göre hesapla. SL ne kadar yakınsa o kadar büyük pozisyon açabilirsin, uzunsa küçük pozisyon al.</p>
+        </div>
+      </div>
+      <div class="risk-rule fade-in">
+        <div class="rule-num">04</div>
+        <div>
+          <div class="rule-title">ÇEŞİTLENDİRME</div>
+          <p class="rule-body">Tüm parayı tek bir varlığa veya sektöre yatırma. Aynı anda açık pozisyonların birbirleriyle korelasyonuna dikkat et (tüm kriptolar aynı yönde hareket edebilir).</p>
+        </div>
+      </div>
+      <div class="risk-rule fade-in">
+        <div class="rule-num">05</div>
+        <div>
+          <div class="rule-title">DUYGUSAL KONTROL</div>
+          <p class="rule-body">Zarar sonrası "telafi etme" amaçlı acele işlemler (revenge trading) tehlikelidir. Günlük maksimum zarar limiti belirle; o limite ulaşınca ekranı kapat.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="risk-visual">
+      <div class="risk-meter-box fade-in">
+        <div class="rm-title">// RİSK METRİKLERİ — ÖRNEK HESAP: 10,000 USDT</div>
+        <div class="rm-bar-wrap">
+          <div class="rm-label"><span>Max. İşlem Riski (%2)</span><span style="color:var(--green)">200 USDT</span></div>
+          <div class="rm-bar"><div class="rm-fill rm-fill-g" style="width:2%"></div></div>
+        </div>
+        <div class="rm-bar-wrap">
+          <div class="rm-label"><span>Günlük Maks. Zarar (%5)</span><span style="color:var(--amber)">500 USDT</span></div>
+          <div class="rm-bar"><div class="rm-fill rm-fill-a" style="width:5%"></div></div>
+        </div>
+        <div class="rm-bar-wrap">
+          <div class="rm-label"><span>Toplam Açık Risk (%10)</span><span style="color:var(--red)">1,000 USDT</span></div>
+          <div class="rm-bar"><div class="rm-fill rm-fill-r" style="width:10%"></div></div>
+        </div>
+        <div class="rm-bar-wrap" style="margin-top:16px">
+          <div class="rm-label"><span>Kâr Hedefi (1:2 R/R)</span><span style="color:var(--green)">400 USDT</span></div>
+          <div class="rm-bar"><div class="rm-fill rm-fill-g" style="width:4%"></div></div>
+        </div>
+      </div>
+
+      <div class="calc-box fade-in">
+        <div class="calc-title">// POZİSYON BOYUTU HESABI</div>
+        <div class="calc-row"><span class="calc-lbl">Hesap Bakiyesi</span><span class="calc-val">10,000 USDT</span></div>
+        <div class="calc-row"><span class="calc-lbl">Risk Oranı</span><span class="calc-val">%1</span></div>
+        <div class="calc-row"><span class="calc-lbl">Riske Edilecek</span><span class="calc-val">100 USDT</span></div>
+        <div class="calc-row"><span class="calc-lbl">Giriş Fiyatı</span><span class="calc-val">67,420 USDT</span></div>
+        <div class="calc-row"><span class="calc-lbl">Stop-Loss</span><span class="calc-val">66,420 USDT (%1.48)</span></div>
+        <div class="calc-divider"></div>
+        <div class="calc-result">
+          <span class="lbl">POZİSYON BÜYÜKLÜĞÜ</span>
+          <span class="val pos">0.1 BTC</span>
+        </div>
+        <div class="calc-result" style="margin-top:8px">
+          <span class="lbl">TAKE-PROFIT HEDEFİ (1:2)</span>
+          <span class="val pos">69,420 USDT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGIES -->
+<section id="strat" class="strategies">
+  <div class="sec-tag">// STRATEJİLER</div>
+  <h2 class="sec-title fade-in">HANGİ STRATEJİYİ<br><span style="color:var(--amber)">KULLANMALIYIM?</span></h2>
+
+  <div class="strat-grid">
+    <div class="strat-card fade-in">
+      <span class="strat-tag tag-beginner">YENİ BAŞLAYAN</span>
+      <div class="strat-title">TREND TAKİP (TREND FOLLOWING)</div>
+      <p class="strat-body">Mevcut trendin yönünde işlem açmak. "Trend senin arkadaşın" prensibine dayanır. Yükselen trendde dip kırılmalarından alış, düşen trendde tepe kırılmalarından satış yapılır. Basit ve etkilidir.</p>
+      <div class="strat-meta">
+        <span class="strat-pill">ZAMAN: 4H / 1G</span>
+        <span class="strat-pill">RİSK: DÜŞÜK-ORTA</span>
+        <span class="strat-pill">EMA 20/50</span>
+      </div>
+    </div>
+    <div class="strat-card fade-in">
+      <span class="strat-tag tag-beginner">YENİ BAŞLAYAN</span>
+      <div class="strat-title">DESTEK/DİRENÇ BREAKOUT</div>
+      <p class="strat-body">Güçlü bir direnç seviyesi kırıldığında pozisyon açmak. Kırılma genellikle güçlü momentum sinyali verir. Sahte kırılmalara (fakeout) karşı hacim konfirmasyonu alınmalıdır.</p>
+      <div class="strat-meta">
+        <span class="strat-pill">ZAMAN: 1H / 4H</span>
+        <span class="strat-pill">RİSK: ORTA</span>
+        <span class="strat-pill">HACİM KONFİRM</span>
+      </div>
+    </div>
+    <div class="strat-card fade-in">
+      <span class="strat-tag tag-medium">ORTA SEVİYE</span>
+      <div class="strat-title">MEAN REVERSION (ORTALAMAYA DÖNÜŞ)</div>
+      <p class="strat-body">Fiyat ortalamasından çok uzaklaştığında geri döneceği öngörüsüyle işlem açmak. Bollinger Bands ve RSI gibi osilatörlerle aşırı alım/satım bölgeleri belirlenir.</p>
+      <div class="strat-meta">
+        <span class="strat-pill">ZAMAN: 15M / 1H</span>
+        <span class="strat-pill">RSI + BB</span>
+        <span class="strat-pill">YATAY PİYASA</span>
+      </div>
+    </div>
+    <div class="strat-card fade-in">
+      <span class="strat-tag tag-advanced">İLERİ SEVİYE</span>
+      <div class="strat-title">WYCKOFF YÖNTEMİ</div>
+      <p class="strat-body">Kurumsal para hareketlerini takip etmeye dayalı analiz. Birikim, markalama, dağıtım ve işaretleme fazlarını okuyarak büyük oyuncuların pozisyonlarıyla aynı yönde işlem yapılır.</p>
+      <div class="strat-meta">
+        <span class="strat-pill">ZAMAN: 1G / 1H</span>
+        <span class="strat-pill">HACİM ANALİZİ</span>
+        <span class="strat-pill">KURUMSAL AKIŞ</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="sec-tag">// SÖZLÜK</div>
+  <h2 class="sec-title fade-in">TEMEL<br><span style="color:var(--green)">TERİM SÖZLÜĞÜ</span></h2>
+
+  <div class="glossary-grid">
+    <div class="glos-card fade-in"><div class="glos-term">ATH / ATL</div><p class="glos-def">All-Time High / Low. Bir varlığın tarihi en yüksek / en düşük fiyatı.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">FOMO</div><p class="glos-def">Fear Of Missing Out. Fırsatı kaçırma korkusuyla duygusal alım yapma hatasıdır.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">FUD</div><p class="glos-def">Fear, Uncertainty, Doubt. Panik satışına yol açan olumsuz haberler veya duygu durumu.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">HODL</div><p class="glos-def">Kripto argosunda "hold" — varlığı uzun süre satmadan elinde tutmak.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">LİKİDASYON</div><p class="glos-def">Kaldıraçlı pozisyonda piyasanın aleyhine hareket ederek tüm teminatın yitirilmesi.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">MARGIN</div><p class="glos-def">Kaldıraçlı işlem açabilmek için borsaya yatırılan teminat miktarı.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">MACD</div><p class="glos-def">Moving Average Convergence Divergence. Trend gücü ve yönünü gösteren popüler indikatör.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">RSI</div><p class="glos-def">Relative Strength Index. 0-100 arası osilatör; 70+ aşırı alım, 30- aşırı satım sinyali.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">SLIPPAGE</div><p class="glos-def">Emrin istenen fiyat yerine farklı fiyattan gerçekleşmesi. İllikit piyasalarda sık görülür.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">PUMP & DUMP</div><p class="glos-def">Koordineli alımla fiyatı şişirip küçük yatırımcılara satmak. Yasal değildir.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">WHALE</div><p class="glos-def">Piyasayı etkileyen büyük sermayeli yatırımcı. Hareketleri fiyatı ciddi şekilde etkiler.</p></div>
+    <div class="glos-card fade-in"><div class="glos-term">VOLATILITY</div><p class="glos-def">Fiyatın ne kadar hızlı ve sert hareket ettiğinin ölçüsü. Yüksek volatilite = yüksek risk & fırsat.</p></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">
+    <a href="#">TRADECORE</a>
+    <p>Eğitim amaçlı hazırlanmıştır.<br>
+    Bu sitedeki içerikler yatırım tavsiyesi değildir.<br>
+    © 2025 TRADECORE — TÜM HAKLAR SAKLIDIR</p>
+  </div>
+  <div class="foot-disclaimer">
+    <strong>⚠ RİSK UYARISI:</strong> Trading yüksek risk içerir. Yatırım araçlarına yatırdığın paranın tamamını kaybedebilirsin. Bu sitedeki bilgiler yalnızca eğitim amaçlıdır; yatırım kararı vermeden önce uzman görüşü al.
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function anim(){
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(anim);
+})();
+
+// TICKER
+const tickers=[
+  {s:'BTC/USDT',p:'67,420',c:'+2.34%',up:true},
+  {s:'ETH/USDT',p:'3,512',c:'+1.87%',up:true},
+  {s:'EUR/USD',p:'1.0842',c:'-0.12%',up:false},
+  {s:'XAU/USD',p:'2,341',c:'+0.55%',up:true},
+  {s:'SPX500',p:'5,248',c:'+0.76%',up:true},
+  {s:'SOL/USDT',p:'172.4',c:'-1.23%',up:false},
+  {s:'BNB/USDT',p:'598.2',c:'+0.92%',up:true},
+  {s:'USD/TRY',p:'32.84',c:'+0.08%',up:false},
+  {s:'CRUDE OIL',p:'82.45',c:'-0.34%',up:false},
+  {s:'NASDAQ',p:'18,420',c:'+1.12%',up:true},
+];
+const t=document.getElementById('ticker');
+const all=[...tickers,...tickers];
+t.innerHTML=all.map(x=>`
+  <div class="tick-item">
+    <span class="tick-sym">${x.s}</span>
+    <span class="${x.up?'tick-up':'tick-dn'}">${x.p}</span>
+    <span class="${x.up?'tick-up':'tick-dn'}">${x.c}</span>
+  </div>
+`).join('');
+
+// CHART
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+function resizeChart(){canvas.width=canvas.offsetWidth*2;canvas.height=400;ctx.scale(2,2);}
+resizeChart();
+
+const W=canvas.offsetWidth/2, H=200;
+let pts=[];
+function genChart(){
+  pts=[];
+  let p=65000+Math.random()*5000;
+  for(let i=0;i<80;i++){p+=( Math.random()-0.47)*600;pts.push(p);}
+}
+genChart();
+
+function drawChart(){
+  ctx.clearRect(0,0,W,H);
+  const min=Math.min(...pts)-500, max=Math.max(...pts)+500;
+  const scaleY=v=>(1-(v-min)/(max-min))*(H-24)+8;
+  const scaleX=i=>i*(W-1)/(pts.length-1);
+
+  // grid lines
+  ctx.strokeStyle='rgba(0,220,130,0.05)'; ctx.lineWidth=0.5;
+  for(let i=0;i<5;i++){
+    const y=8+i*(H-24)/4;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // area fill
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(0,220,130,0.18)');
+  grad.addColorStop(1,'rgba(0,220,130,0)');
+  ctx.beginPath();
+  ctx.moveTo(scaleX(0),scaleY(pts[0]));
+  for(let i=1;i<pts.length;i++) ctx.lineTo(scaleX(i),scaleY(pts[i]));
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  // line
+  ctx.beginPath();
+  ctx.moveTo(scaleX(0),scaleY(pts[0]));
+  for(let i=1;i<pts.length;i++) ctx.lineTo(scaleX(i),scaleY(pts[i]));
+  ctx.strokeStyle='rgba(0,220,130,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
+
+  // last price dot
+  const lx=scaleX(pts.length-1), ly=scaleY(pts[pts.length-1]);
+  ctx.beginPath(); ctx.arc(lx,ly,3,0,Math.PI*2);
+  ctx.fillStyle='#00dc82'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx,ly,6,0,Math.PI*2);
+  ctx.strokeStyle='rgba(0,220,130,0.4)'; ctx.lineWidth=1; ctx.stroke();
+}
+drawChart();
+
+// Animate price
+let curPrice=67420;
+setInterval(()=>{
+  curPrice+=( Math.random()-0.49)*80;
+  curPrice=Math.max(65000,Math.min(70000,curPrice));
+  document.getElementById('live-price').textContent=curPrice.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const chg=((curPrice-65000)/65000*100).toFixed(2);
+  const el=document.getElementById('live-chg');
+  if(chg>=0){el.textContent='▲ +'+chg+'%'; el.className='chart-chg';}
+  else{el.textContent='▼ '+chg+'%'; el.className='chart-chg dn';}
+  // Append to chart
+  pts.push(curPrice); if(pts.length>80) pts.shift();
+  drawChart();
+},800);
+
+// ORDER BOOK
+const baseP=67420;
+function renderOB(){
+  const sells=document.getElementById('ob-sells');
+  const buys=document.getElementById('ob-buys');
+  let rows='';
+  for(let i=4;i>=0;i--){
+    const p=(baseP+(i+1)*100+Math.random()*50).toFixed(2);
+    const s=(Math.random()*3+0.1).toFixed(3);
+    const total=(p*s/1000).toFixed(2)+'K';
+    const pct=20+Math.random()*60;
+    rows+=`<div class="ob-row ob-sell">
+      <span class="ob-p">${Number(p).toLocaleString()}</span>
+      <span class="ob-sz">${s}</span>
+      <span class="ob-total">${total}</span>
+      <div class="bar" style="width:${pct}%"></div>
+    </div>`;
+  }
+  sells.innerHTML=rows; rows='';
+  for(let i=0;i<5;i++){
+    const p=(baseP-(i+1)*100-Math.random()*50).toFixed(2);
+    const s=(Math.random()*3+0.1).toFixed(3);
+    const total=(p*s/1000).toFixed(2)+'K';
+    const pct=20+Math.random()*60;
+    rows+=`<div class="ob-row ob-buy">
+      <span class="ob-p">${Number(p).toLocaleString()}</span>
+      <span class="ob-sz">${s}</span>
+      <span class="ob-total">${total}</span>
+      <div class="bar" style="width:${pct}%"></div>
+    </div>`;
+  }
+  buys.innerHTML=rows;
+}
+renderOB();
+setInterval(renderOB,1400);
+
+// ACCORDION
+document.querySelectorAll('.concept-head').forEach(head=>{
+  head.addEventListener('click',()=>{
+    const item=head.closest('.concept-item');
+    const wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.concept-item').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  });
+});
+
+// SCROLL FADE
+const fadeEls=document.querySelectorAll('.fade-in');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),i*60);
+  });
+},{threshold:0.08});
+fadeEls.forEach(el=>obs.observe(el));
+
+// risk bar animate on scroll
+const riskBars=document.querySelectorAll('.rm-fill');
+const riskObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const target=el.style.width;
+      el.style.width='0';
+      setTimeout(()=>{ el.style.width=target; },100);
+      riskObs.unobserve(el);
+    }
+  });
+},{threshold:0.5});
+riskBars.forEach(b=>riskObs.observe(b));
+</script>
+</body>
+</html>
